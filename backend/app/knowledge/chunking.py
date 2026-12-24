@@ -86,6 +86,8 @@ def _split(text: str, max_chars: int, overlap: int) -> list[str]:
     current = ""
     for unit in units:
         if len(unit) > max_chars:  # a single enormous sentence: hard-wrap it
+            if current:            # keep the text collected before it
+                pieces.append(current)
             for i in range(0, len(unit), max_chars - overlap):
                 pieces.append(unit[i:i + max_chars])
             current = ""

@@ -58,6 +58,15 @@ def test_chunks_respect_sections_and_overlap():
     assert chunks[-1].citation() == "[doc.md, § Other]"
 
 
+def test_text_before_an_oversized_sentence_is_kept():
+    definition = "Active customer means a purchase in the last 90 days."
+    table = "cell " * 240                                                 # 1,200 chars, no full stop
+    section = Section(text=f"{definition}\n\n{table}\n\nClosing note.", heading="Metrics")
+    texts = [c.text for c in chunk_sections([section], "d1", "doc.pdf", max_chars=900, overlap=150)]
+    assert definition in texts[0]                                         # was silently dropped
+    assert any("cell" in t for t in texts) and "Closing note." in texts[-1]
+
+
 def test_chunk_ids_are_content_hashes():
     a = chunk_sections([Section(text="Same text here.", heading="H")], "d1", "x.md")
     b = chunk_sections([Section(text="Same text here.", heading="H")], "d1", "x.md")
